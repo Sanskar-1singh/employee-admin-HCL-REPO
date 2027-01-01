@@ -11,6 +11,12 @@ const authorize = require("./middlewares/authorize.middleware");
 const deviceCategoryRoutes = require("./routes/deviceCategory.routes");
 const deviceModelRoutes = require("./routes/deviceModel.routes");
 const deviceRoutes = require("./routes/device.routes");
+const deviceStatusRoutes = require("./routes/deviceStatus.routes");
+const deviceRequestRoutes = require("./routes/deviceRequest.routes");
+const managerRequestRoutes =
+  require("./routes/managerRequest.routes");
+
+  const deviceAllocationRoutes = require("./routes/deviceAllocation.routes");
 
 // Security middleware
 app.use(helmet());
@@ -36,7 +42,10 @@ app.get("/health", (req, res) => {
 app.use("/api/device-categories", deviceCategoryRoutes);
 app.use("/api/device-models", deviceModelRoutes);
 app.use("/api/devices", deviceRoutes);
-
+app.use("/api/device-status", deviceStatusRoutes);
+app.use("/api/device-requests", deviceRequestRoutes);
+app.use("/api/manager/device-requests", managerRequestRoutes);
+app.use("/api/allocations", deviceAllocationRoutes);
 
 // Verify authenticated user
 app.get(

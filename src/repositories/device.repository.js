@@ -11,9 +11,14 @@ class DeviceRepository {
     });
   }
 
-  async findById(deviceId) {
-    return await Device.findByPk(deviceId);
-  }
+async findById(deviceId, transaction = null) {
+  return await Device.findByPk(deviceId, {
+    transaction,
+    lock: transaction
+      ? transaction.LOCK.UPDATE
+      : undefined
+  });
+}
 
   async findBySerialNumber(serialNumber) {
     return await Device.findOne({
@@ -49,6 +54,19 @@ class DeviceRepository {
       where: { device_id: deviceId }
     });
   }
+
+
+  async updateStatus(deviceId, status, transaction) {
+  const [updatedCount] = await Device.update(
+    { status },
+    {
+      where: { device_id: deviceId },
+      transaction
+    }
+  );
+
+  return updatedCount;
+}
 }
 
 module.exports = new DeviceRepository();
