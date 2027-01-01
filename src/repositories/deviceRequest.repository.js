@@ -22,51 +22,51 @@ async findByEmployeeId(employeeId) {
   return await sequelize.query(
     `
     SELECT
-      dr.request_id,
-      dr.employee_id,
-      dr.manager_id,
+      request.request_id,
+      request.employee_id,
 
-      dr.model_id,
-      dr.device_id,
+      request.model_id,
+      request.device_id AS requested_device_id,
 
-      dr.request_reason,
-      dr.status,
-      dr.manager_comments,
+      request.request_reason,
+      request.status AS request_status,
+      request.manager_id,
+      request.manager_comments,
+      request.requested_at,
+      request.decided_at,
 
-      dr.requested_at,
-      dr.decided_at,
-      dr.created_at,
-      dr.updated_at,
+      model.manufacturer,
+      model.model_name,
 
-      dm.manufacturer,
-      dm.model_name,
-      dm.model_number,
+      category.category_name,
 
-      dc.category_name,
+      allocated_device.device_id AS allocated_device_id,
+      allocated_device.serial_number AS allocated_serial_number,
+      allocated_device.asset_tag AS allocated_asset_tag,
 
-      d.serial_number,
-      d.asset_tag,
-      d.status AS device_status,
+      allocation.allocation_id,
+      allocation.status AS allocation_status,
+      allocation.allocated_at,
+      allocation.return_requested_at,
+      allocation.returned_at
 
-      manager.employee_name AS manager_name
+    FROM device_requests request
 
-    FROM device_requests dr
+    LEFT JOIN device_models model
+      ON model.model_id = request.model_id
 
-    LEFT JOIN device_models dm
-      ON dm.model_id = dr.model_id
+    LEFT JOIN device_categories category
+      ON category.category_id = model.category_id
 
-    LEFT JOIN device_categories dc
-      ON dc.category_id = dm.category_id
+    LEFT JOIN device_allocations allocation
+      ON allocation.request_id = request.request_id
 
-    LEFT JOIN devices d
-      ON d.device_id = dr.device_id
+    LEFT JOIN devices allocated_device
+      ON allocated_device.device_id = allocation.device_id
 
-    LEFT JOIN employees manager
-      ON manager.employee_id = dr.manager_id
+    WHERE request.employee_id = :employeeId
 
-    WHERE dr.employee_id = :employeeId
-
-    ORDER BY dr.requested_at DESC
+    ORDER BY request.requested_at DESC
     `,
     {
       replacements: { employeeId },

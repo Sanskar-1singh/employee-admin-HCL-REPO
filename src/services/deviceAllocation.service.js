@@ -210,36 +210,36 @@ class DeviceAllocationService {
     try {
 
       const [details] = await sequelize.query(
-        `
-        SELECT
-          employee.employee_name,
-          manager.employee_name AS manager_name,
-          manager.email AS manager_email,
-          device.serial_number,
-          device.asset_tag,
-          model.manufacturer,
-          model.model_name
-        FROM device_allocations allocation
+  `
+  SELECT
+    employee.employee_name,
+    manager.employee_name AS manager_name,
+    manager.email AS manager_email,
+    device.serial_number,
+    device.asset_tag,
+    model.manufacturer,
+    model.model_name
+  FROM device_allocations allocation
 
-        INNER JOIN employees employee
-          ON employee.employee_id = allocation.employee_id
+  INNER JOIN employees employee
+    ON employee.employee_id = allocation.employee_id
 
-        INNER JOIN employees manager
-          ON manager.employee_id = employee.manager_id
+  INNER JOIN employees manager
+    ON manager.employee_id = employee.manager_id
 
-        INNER JOIN devices device
-          ON device.device_id = allocation.device_id
+  INNER JOIN devices device
+    ON device.device_id = allocation.device_id
 
-        INNER JOIN device_models model
-          ON model.model_id = device.model_id
+  INNER JOIN device_models model
+    ON model.model_id = device.model_id
 
-        WHERE allocation.allocation_id = :allocationId
-        `,
-        {
-          replacements: { allocationId },
-          type: QueryTypes.SELECT
-        }
-      );
+  WHERE allocation.allocation_id = :allocationId
+  `,
+  {
+    replacements: { allocationId },
+    type: QueryTypes.SELECT
+  }
+);
 
       if (details?.manager_email) {
 

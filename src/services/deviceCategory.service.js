@@ -2,6 +2,9 @@ const deviceCategoryRepository = require(
     "../repositories/deviceCategory.repository"
 );
 
+const handleDatabaseError =
+  require("../utils/databaseErrorHandler");
+
 const AppError = require("../utils/AppError");
 
 class DeviceCategoryService {
@@ -62,15 +65,24 @@ class DeviceCategoryService {
         return await this.getCategoryById(categoryId);
     }
 
-    async deleteCategory(categoryId) {
-        await this.getCategoryById(categoryId);
+  async deleteCategory(categoryId) {
+  try {
+    const category = await deviceCategoryRepository.findById(
+      categoryId
+    );
 
-        await deviceCategoryRepository.delete(categoryId);
-
-        return {
-            message: "Device category deleted successfully"
-        };
+    if (!category) {
+      throw new AppError("Category not found", 404);
     }
+
+    await deviceCategoryRepository.delete(categoryId);
+
+    return category;
+
+  } catch (error) {
+    handleDatabaseError(error, "Device category");
+  }
+}
 }
 
 module.exports = new DeviceCategoryService();

@@ -190,30 +190,35 @@ async findPendingReturnsByManager(managerId) {
   return await sequelize.query(
     `
     SELECT
-      da.allocation_id,
-      da.employee_id,
-      e.employee_name,
-      e.email AS employee_email,
-      da.device_id,
-      d.serial_number,
-      d.asset_tag,
-      dm.manufacturer,
-      dm.model_name,
-      dm.model_number,
-      da.allocated_at,
-      da.return_requested_at,
-      da.return_notes,
-      da.status
-    FROM device_allocations da
-    INNER JOIN employees e
-      ON e.employee_id = da.employee_id
-    INNER JOIN devices d
-      ON d.device_id = da.device_id
-    INNER JOIN device_models dm
-      ON dm.model_id = d.model_id
-    WHERE e.manager_id = :managerId
-      AND da.status = 'RETURN_PENDING'
-    ORDER BY da.return_requested_at ASC
+      allocation.allocation_id,
+      allocation.request_id,
+      allocation.employee_id,
+      employee.employee_name,
+      employee.email AS employee_email,
+      allocation.device_id,
+      device.serial_number,
+      device.asset_tag,
+      model.manufacturer,
+      model.model_name,
+      allocation.status,
+      allocation.return_requested_at,
+      allocation.return_notes
+
+    FROM device_allocations allocation
+
+    INNER JOIN employees employee
+      ON employee.employee_id = allocation.employee_id
+
+    INNER JOIN devices device
+      ON device.device_id = allocation.device_id
+
+    INNER JOIN device_models model
+      ON model.model_id = device.model_id
+
+    WHERE employee.manager_id = :managerId
+      AND allocation.status = 'RETURN_PENDING'
+
+    ORDER BY allocation.return_requested_at ASC
     `,
     {
       replacements: { managerId },
@@ -221,7 +226,6 @@ async findPendingReturnsByManager(managerId) {
     }
   );
 }
-
 
 }
 
